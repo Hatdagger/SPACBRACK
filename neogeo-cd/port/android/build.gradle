@@ -7,7 +7,7 @@ android {
         applicationId "com.hatdagger.spacbrack"
         minSdkVersion 21
         targetSdkVersion 34
-        versionCode (System.getenv("SPAC_VERSION_CODE") ?: "1") as int
+        versionCode Integer.parseInt(System.getenv("SPAC_VERSION_CODE") ?: "1")
         versionName System.getenv("SPAC_VERSION_NAME") ?: "1.0"
         externalNativeBuild {
             ndkBuild {

@@ -21,7 +21,7 @@ jobs:
           python-version: '3.12'
       - run: pip install pillow numpy scipy
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
