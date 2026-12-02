@@ -1,0 +1,61 @@
+name: Android APK
+
+on:
+  push:
+    paths:
+      - 'neogeo-cd/**'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    name: Build the APK (SDL2 port)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow numpy scipy
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: PC build of the port (catches C errors fast)
+        working-directory: neogeo-cd
+        run: |
+          sudo apt-get install -y libsdl2-dev
+          python3 tools/make_art.py && python3 port/pack_assets.py && sh port/gather.sh build-port/src
+          gcc -O2 -Ibuild-port/src $(sdl2-config --cflags) build-port/src/port.c build-port/src/vorbis.c build-port/src/rules.c build-port/src/cpu.c -o build-port/spacbrack $(sdl2-config --libs) -lm
+      - name: Assemble the Android project
+        working-directory: neogeo-cd
+        run: sh port/android/make_project.sh
+      - name: Gradle build
+        working-directory: neogeo-cd/build-android
+        env:
+          SPAC_VERSION_CODE: ${{ github.run_number }}
+          SPAC_VERSION_NAME: 1.0.${{ github.run_number }}
+        run: ./gradlew --no-daemon assembleRelease
+      - name: Name the APK
+        run: cp neogeo-cd/build-android/app/build/outputs/apk/release/app-release.apk SPACBRACK.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SPACBRACK-android
+          path: SPACBRACK.apk
+          if-no-files-found: error
+      - name: Latest APK on the Releases page
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: SPACBRACK brick race - Android (latest build)
+          prerelease: true
+          make_latest: false
+          files: SPACBRACK.apk
+          body: |
+            Latest Android build of the brick race (branch ${{ github.ref_name }}, build ${{ github.run_number }}).
+            Download SPACBRACK.apk on your phone or tablet and open it (allow installs from your browser/files app).
+            New builds install over the old one and keep your records.

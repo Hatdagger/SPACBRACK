@@ -77,3 +77,13 @@ Everything is in [`neogeo-cd/`](neogeo-cd/) and builds on every push (GitHub Act
 - **SPACBRACK-screenshots**: screenshots of a scripted play-through on the PC test harness
 
 See [`neogeo-cd/README.md`](neogeo-cd/README.md) for the code layout, art, audio and how to build on your own PC.
+
+## Android (APK)
+
+The same game also runs on Android phones and tablets. `neogeo-cd/port/` wraps the unchanged Neo Geo code in SDL2: it draws the game's fix layer and sprites with the real art, plays the same sound effects and the songs (as Ogg), and saves records and options to the app's storage.
+
+- **Download:** every push builds `SPACBRACK.apk` and puts it on the Releases page under **android-latest** (also under the **Android APK** run in the Actions tab). Open it on the device to install; new builds install over the old one and keep your records.
+- **Touch:** a d-pad on the left, A B C D on the right (red, yellow, green, blue, like the Neo Geo pad), Select top left, Start top right. They hide when you use a controller and come back when you touch the screen.
+- **Controllers:** first pad is 1P, second is 2P. Face buttons south/east/west/north = A/B/C/D, LB = C, RB = D, Start, Back/Select. The phone's back button is Select.
+- **Keyboard (also the PC build):** arrows, Z X C V = A B C D, Enter = Start, Esc = Select. 2P: W A S D, 1 2 3 4, Tab = Start, Q = Select. F11 = fullscreen.
+- **Build it yourself:** `sh neogeo-cd/port/android/make_project.sh`, then `./gradlew assembleRelease` in `neogeo-cd/build-android` (Android SDK + NDK, JDK 17).

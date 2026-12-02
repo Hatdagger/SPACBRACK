@@ -1,0 +1,56 @@
+apply plugin: 'com.android.application'
+
+android {
+    namespace "org.libsdl.app"
+    compileSdkVersion 34
+    defaultConfig {
+        applicationId "com.hatdagger.spacbrack"
+        minSdkVersion 21
+        targetSdkVersion 34
+        versionCode (System.getenv("SPAC_VERSION_CODE") ?: "1") as int
+        versionName System.getenv("SPAC_VERSION_NAME") ?: "1.0"
+        externalNativeBuild {
+            ndkBuild {
+                arguments "APP_PLATFORM=android-21"
+                abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86_64'
+            }
+        }
+    }
+    signingConfigs {
+        // a fixed key, so each new APK installs over the last one and keeps your records
+        spac {
+            storeFile file('../spacbrack.keystore')
+            storePassword 'spacbrack'
+            keyAlias 'spacbrack'
+            keyPassword 'spacbrack'
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.spac
+        }
+        debug {
+            signingConfig signingConfigs.spac
+        }
+    }
+    applicationVariants.all { variant ->
+        tasks["merge${variant.name.capitalize()}Assets"]
+            .dependsOn("externalNativeBuild${variant.name.capitalize()}")
+    }
+    sourceSets.main {
+        jniLibs.srcDir 'libs'
+    }
+    externalNativeBuild {
+        ndkBuild {
+            path 'jni/Android.mk'
+        }
+    }
+    lint {
+        abortOnError false
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+}

@@ -23,3 +23,7 @@ __pycache__/
 /bincue/
 # CD audio is rendered by tools/make_audio.py during the build (too big for git)
 /src/assets/cdda/*.wav
+build-port/
+build-android/
+build-dl/
+port/assets_gen.h
